@@ -41,7 +41,7 @@ public class EntityVariant extends EntityProperty<ElementTag> {
         return entity instanceof Wolf
                 || entity instanceof Chicken
                 || entity instanceof CopperGolem
-                || entity.getType() == EntityType.COW
+                || (entity != null && entity.getType() == EntityType.COW)
                 || entity instanceof Pig
                 || entity instanceof ZombieNautilus;
     }

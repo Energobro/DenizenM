@@ -632,6 +632,11 @@ public abstract class BukkitScriptEvent extends ScriptEvent {
         return threadPass == THREAD_PASS_ALL || (threadPass == THREAD_PASS_NETWORK) == isNetworkPath(path);
     }
 
+    @Override
+    public boolean ownsFiringThread() {
+        return threadPass == THREAD_PASS_NETWORK;
+    }
+
     public void buildThreadSplit() {
         ArrayList<ScriptPath> network = new ArrayList<>();
         boolean hasMain = false;

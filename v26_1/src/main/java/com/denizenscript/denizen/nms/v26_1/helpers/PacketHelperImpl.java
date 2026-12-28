@@ -397,7 +397,7 @@ public class PacketHelperImpl implements PacketHelper {
 
     @Override
     public void sendRelativeLookPacket(Player player, float yaw, float pitch) {
-        sendRelativePositionPacket(player, 0, 0, 0, yaw, pitch, null);
+        sendAsyncSafe(player, new ClientboundPlayerRotationPacket(yaw, true, pitch, true));
     }
 
     @Override

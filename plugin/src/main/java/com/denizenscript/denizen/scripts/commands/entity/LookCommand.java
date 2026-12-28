@@ -33,7 +33,10 @@ import org.bukkit.util.Vector;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class LookCommand extends AbstractCommand {
 
@@ -90,6 +93,11 @@ public class LookCommand extends AbstractCommand {
     // -->
 
     public static HashMap<UUID, BukkitTask> lookTasks = new HashMap<>();
+
+    private record PlayerLook(long time, float yaw, float pitch, AtomicBoolean isReplaced) {
+    }
+
+    private static final Map<Player, PlayerLook> playerLooks = new WeakHashMap<>();
 
     public static void autoExecute(ScriptEntry scriptEntry,
                                    @ArgName("entities") @ArgDefaultNull @ArgLinear ObjectTag entitiesObj,
@@ -149,32 +157,39 @@ public class LookCommand extends AbstractCommand {
             }
             else if (entity.isPlayer()) {
                 Location playerTeleDest = entity.getLocation().clone();
-                float relYaw = (yawRaw - playerTeleDest.getYaw()) % 360;
-                if (relYaw > 180) {
-                    relYaw -= 360;
-                }
-                float relPitch = pitchRaw - playerTeleDest.getPitch();
-                playerTeleDest.setYaw(yawRaw);
-                playerTeleDest.setPitch(pitchRaw);
                 Player player = entity.getPlayer();
 
                 if (vehicle != null) {
+                    playerTeleDest.setYaw(yawRaw);
+                    playerTeleDest.setPitch(pitchRaw);
                     PaperAPITools.instance.teleport(player, playerTeleDest, PlayerTeleportEvent.TeleportCause.PLUGIN, null, Arrays.asList(TeleportCommand.Relative.values()));
                 }
                 else {
-                    final int times = offthreadRepeats != null ? offthreadRepeats.asInt() : 0;
-                    final float stepYaw = times > 0 ? relYaw / (times + 1) : relYaw;
-                    final float stepPitch = times > 0 ? relPitch / (times + 1) : relPitch;
-                    NetworkInterceptHelper.enable();
-                    NMSHandler.packetHelper.sendRelativeLookPacket(player, stepYaw, stepPitch);
+                    final int times = offthreadRepeats != null ? Math.max(offthreadRepeats.asInt(), 0) : 0;
+                    long now = System.currentTimeMillis();
+                    PlayerLook lastLook = playerLooks.get(player);
+                    boolean isLastLookPending = lastLook != null && now - lastLook.time() < player.getPing() + 150;
+                    float fromYaw = isLastLookPending ? lastLook.yaw() : playerTeleDest.getYaw();
+                    float fromPitch = isLastLookPending ? lastLook.pitch() : playerTeleDest.getPitch();
+                    final float stepYaw = Location.normalizeYaw(yawRaw - fromYaw) / (times + 1);
+                    final float stepPitch = (pitchRaw - fromPitch) / (times + 1);
+                    if (lastLook != null) {
+                        lastLook.isReplaced().set(true);
+                    }
+                    PlayerLook newLook = new PlayerLook(now, yawRaw, pitchRaw, new AtomicBoolean());
+                    playerLooks.put(player, newLook);
+                    player.setRotation(yawRaw - stepYaw * times, pitchRaw - stepPitch * times);
 
-                    if (offthreadRepeats != null) {
+                    if (times > 0) {
                         NetworkInterceptHelper.enable();
                         int ms = 50 / (times + 1);
                         DenizenCore.runAsync(() -> {
                             try {
                                 for (int i = 0; i < times; i++) {
                                     Thread.sleep(ms);
+                                    if (newLook.isReplaced().get()) {
+                                        return;
+                                    }
                                     NMSHandler.packetHelper.sendRelativeLookPacket(player, stepYaw, stepPitch);
                                 }
                             }
@@ -228,7 +243,12 @@ public class LookCommand extends AbstractCommand {
                                 }
                             }
                             else {
-                                NMSHandler.entityHelper.rotate(target, yawRaw, pitchRaw);
+                                if (EntityTag.isPlayer(target)) {
+                                    ((Player) target).setRotation(yawRaw, pitchRaw);
+                                }
+                                else {
+                                    NMSHandler.entityHelper.rotate(target, yawRaw, pitchRaw);
+                                }
                                 if (vehicle != null) {
                                     NMSHandler.entityHelper.rotate(vehicle, yawRaw, pitchRaw);
                                 }
