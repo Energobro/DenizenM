@@ -95,7 +95,12 @@ public class BukkitWorldScriptHelper implements Listener {
         if (EntityTag.isNPC(event.getPlayer())) {
             return;
         }
-        PlayerTag.notePlayer(event.getPlayer());
+        if (event.getResult() == PlayerLoginEvent.Result.ALLOWED) {
+            PlayerTag.notePlayer(event.getPlayer());
+        }
+        else {
+            PlayerTag.notePlayer(event.getPlayer().getName(), event.getPlayer().getUniqueId());
+        }
     }
 
     @EventHandler

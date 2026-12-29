@@ -1313,7 +1313,7 @@ public class ServerTagBase extends PseudoObjectTagBase<ServerTagBase> {
                 want = false;
                 flag = flag.substring(1);
             }
-            for (UUID playerId : PlayerTag.getAllPlayers().values()) {
+            for (UUID playerId : PlayerTag.getAllPlayerIds()) {
                 PlayerTag player = new PlayerTag(playerId);
                 if (player.getFlagTracker().hasFlag(flag) == want) {
                     flaggedPlayers.addObject(player);

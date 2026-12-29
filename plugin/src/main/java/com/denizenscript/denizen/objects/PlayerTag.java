@@ -111,7 +111,16 @@ public class PlayerTag implements ObjectTag, Adjustable, EntityFormObject, Flagg
     public static void notePlayer(OfflinePlayer player) {
         UUID uuid = player.getUniqueId();
         Player onlinePlayer = player.getPlayer();
-        notePlayer(onlinePlayer != null ? onlinePlayer.getName() : NMSHandler.playerHelper.getOfflineData(uuid).getName(), uuid);
+        String name = onlinePlayer != null ? onlinePlayer.getName() : NMSHandler.playerHelper.getOfflineData(uuid).getName();
+        notePlayer(name, uuid);
+        if (name == null) {
+            return;
+        }
+        String nameLow = CoreUtilities.toLowerCase(name);
+        UUID notedId = playerNames.get(nameLow);
+        if (!uuid.equals(notedId) && (onlinePlayer != null || player.getLastSeen() > Bukkit.getOfflinePlayer(notedId).getLastSeen())) {
+            playerNames.put(nameLow, uuid);
+        }
     }
 
     /**
@@ -132,11 +141,15 @@ public class PlayerTag implements ObjectTag, Adjustable, EntityFormObject, Flagg
     }
 
     public static boolean isNoted(OfflinePlayer player) {
-        return playerNames.containsValue(player.getUniqueId());
+        return playerNamesById.containsKey(player.getUniqueId());
     }
 
     public static Map<String, UUID> getAllPlayers() {
         return playerNames;
+    }
+
+    public static Set<UUID> getAllPlayerIds() {
+        return playerNamesById.keySet();
     }
 
     /////////////////////
