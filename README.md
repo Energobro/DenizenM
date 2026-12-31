@@ -1,5 +1,14 @@
-The Denizen Scripting Language - Paper Impl (Unofficial version!)
---------------------------------------------
+<p align="center">
+  <img src="assets/modrinth/banners/banner_hero_denizenm.png" alt="DenizenM — The Denizen Scripting Language (Paper Impl)" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://denizenm-guide.middlexen.dev/"><img src="assets/modrinth/buttons/btn_guide.png" height="42" alt="Guide"></a>
+  <a href="https://denizenm-meta.middlexen.dev/"><img src="assets/modrinth/buttons/btn_meta.png" height="42" alt="Meta Documentation"></a>
+  <a href="https://github.com/Energobro/DenizenM/releases"><img src="assets/modrinth/buttons/btn_releases.png" height="42" alt="All Release Notes"></a>
+  <a href="https://discord.gg/F2nftfP3nq"><img src="assets/modrinth/buttons/btn_discord.png" height="42" alt="Discord"></a>
+  <a href="https://t.me/energ0bro"><img src="assets/modrinth/buttons/btn_telegram.png" height="42" alt="Telegram"></a>
+</p>
 
 An implementation of the Denizen Scripting Language for Paper servers, with strong Citizens interlinks to emphasize the power of using Denizen with NPCs!
 
@@ -11,12 +20,14 @@ An implementation of the Denizen Scripting Language for Paper servers, with stro
 
 > ⚡ **Full Compatibility:** Works flawlessly with **[Denizen Utilities](https://modrinth.com/plugin/denizen-utilities)** and **[Denizen Reflect](https://modrinth.com/plugin/denizen-reflect)** right after installation.
 
-## 💎 Extension Highlights
+![VS Code Extension](assets/modrinth/banners/banner_vscode.png)
+
 * **Next-Gen Support:** Fully updated extension for VS Code by `Humususus`.
 * **All-in-One:** Includes all the latest changes and community-requested tweaks.
 * **Source & Guide:** Check it out on 🔗 **[GitHub: refined-denizenScript](https://github.com/Humususus/refined-denizenScript)**
 
-## ✨ New Features
+![New Features](assets/modrinth/banners/banner_features.png)
+
 * **Internal Migration:** Fully migrated to **Paper Components** for improved performance and modern API compatibility.
 * **Events:**
     * Added support for the Paper-specific event `on player changes unchecked sign`.
@@ -115,7 +126,8 @@ An implementation of the Denizen Scripting Language for Paper servers, with stro
     * `<util.current_thread>` – Returns details about the active thread.
     * `<util.current_time_nanos>` – Returns precise time in nanoseconds.
 
-## ⚡ Async Scripting Engine
+![Async Scripting Engine](assets/modrinth/banners/banner_async.png)
+
 * **Off-Thread Execution:**
   * Script queues can now run off the main thread. Internal logic (tags, math, text, lists, maps) no longer consumes main thread CPU time, preventing slow scripts from lagging the server.
 * **Automatic Main Thread Syncing:**
@@ -143,7 +155,8 @@ An implementation of the Denizen Scripting Language for Paper servers, with stro
 * **Documentation:**
   * Full write-up on thread safety is available in the [Core README](https://github.com/Energobro/DenizenM-Core#async-scripts) and the **Async Queues / Async Tag Safety** language meta pages.
 
-## 👾 Commands
+![Commands](assets/modrinth/banners/banner_commands.png)
+
 * **Teleport:**
   * An `async` option has been added that teleports the player to unloaded chunks without causing server lag; sometimes there is a slight delay in execution. Details: https://docs.papermc.io/paper/dev/entity-teleport/
   * Added `~waitable` tag support for teleports utilizing the async parameter. This allows scripts to precisely track and wait until the asynchronous teleportation process is fully completed.
@@ -203,7 +216,8 @@ An implementation of the Denizen Scripting Language for Paper servers, with stro
 * **Equip:**
   * All slots given in one command are applied. Before, `body:` made every other slot do nothing, and on horses, pigs and striders only their own slots like `saddle:` worked.
 
-## 🧪 Items & Mechanics
+![Items & Mechanics](assets/modrinth/banners/banner_items_mechanics.png)
+
 * **Attributes:**
     * Added new `.rarity_color` tag for items, returns ColorTag.
        * Usage example - `<player.item_in_hand.rarity_color>`
@@ -215,14 +229,16 @@ An implementation of the Denizen Scripting Language for Paper servers, with stro
     * New format - `custom_model_data: <map[floats=<list[1000]>;flags=<list[...]>;strings=<list[foo:bar]>;colors=<list[<color[127,0,0]>]>]>`
     * Simple usage - `custom_model_data: [floats=1000;flags=...;strings=foo:bar;colors=<color[127,0,0]>]`
 
-## 🧱 Mechanisms & Tags
+![Mechanisms & Tags](assets/modrinth/banners/banner_mechanisms.png)
+
 * **MaterialTag:**
   * Added `MaterialTag.chain_part` tag and mechanism to set or get the shelf connection state (`LEFT`, `CENTER`, `RIGHT`, `UNCONNECTED`).
   * Usage examples:
     * Tag - `<material.chain_part>`
     * Mechanism - `adjust <material> chain_part:CENTER`
 
-## 🧹 Optimization & Cleanup
+![Optimization & Cleanup](assets/modrinth/banners/banner_optimization.png)
+
 * **Core Optimization:** Implementation of custom optimizations across several internal classes.
 * **Tags Modification:**
     * Added new sub-tag `.unsorted` to tag `.find_entities[<#.#>].within[<#.#>]` to bypass distance-based sorting. Use this for better performance when the order of entities in the list is not required.
@@ -237,7 +253,8 @@ An implementation of the Denizen Scripting Language for Paper servers, with stro
     * Some very old, deprecated Denizen tags.
     * All version checks for Minecraft versions older than 1.21.11 have been removed from the code.
 
-## 🐛 Bug Fixes
+![Bug Fixes](assets/modrinth/banners/banner_bugfixes.png)
+
 * **showfake:** Fixed an issue where the command would trigger an error message despite functioning correctly. Block entities (signs, chests) work with fake blocks again.
 * **fakeinternaldata:** Fixed a critical bug where the command was non-functional and threw an error.
 * **execute:** `as_server` returns the command output again (`<entry[name].output>`), from vanilla commands, plugin commands and command scripts.
