@@ -3364,6 +3364,8 @@ public class PlayerTag implements ObjectTag, Adjustable, EntityFormObject, Flagg
         // Note that dynamic matchables like 'entity_flagged' will behave in unexpected ways when dynamically changing.
         // -->
         tagProcessor.registerMechanism("hide_entities", false, ElementTag.class, (object, mechanism, input) -> {
+            NetworkInterceptHelper.enable();
+            HideEntitiesHelper.ensurePlayerHiding();
             HideEntitiesHelper.PlayerHideMap map = HideEntitiesHelper.getPlayerMapFor(object.getUUID());
             String hideMe = input.asString();
             map.matchersHidden.add(hideMe);
